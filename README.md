@@ -1,5 +1,6 @@
 # Monke-Bot
 
+[![Tests](https://github.com/haikalthrq/Monke-Bot/actions/workflows/test.yml/badge.svg)](https://github.com/haikalthrq/Monke-Bot/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-Slash%20commands-5865F2?logo=discord&logoColor=white)](https://discord.com/)
 [![Valheim](https://img.shields.io/badge/Valheim-Self--hosted-8B5CF6)](#current-support)
@@ -18,6 +19,13 @@ embeds for day-to-day server administration.
 /v-backup     Create a backup on demand
 /v-health     Inspect host disk, memory, and load
 ```
+
+## Key Engineering Decisions & Trade-offs
+
+- **Privilege separation over direct shell access:** Instead of running the Discord bot as `root` or accepting arbitrary command strings, the bot runs as an unprivileged service user and calls a fixed root-owned helper via `sudo -n` with strict subcommand allowlisting.
+- **Host-level operation mutex:** Prevents overlapping lifecycle operations (e.g., concurrent restart + backup) from corrupting world saves.
+- **Explicit failure reporting:** Backup and `systemd` status checks surface non-zero exits cleanly back to Discord rather than silently succeeding.
+- **CI-verified test suite:** Automated tests run across Python `3.10`, `3.11`, and `3.12` via [`.github/workflows/test.yml`](.github/workflows/test.yml).
 
 ## Features
 
